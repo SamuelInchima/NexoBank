@@ -1,4 +1,5 @@
 using UnityEngine;
+using TMPro;
 
 public class GestorMenuPrincipal : MonoBehaviour
 {
@@ -8,6 +9,10 @@ public class GestorMenuPrincipal : MonoBehaviour
     public GameObject panelEscritorioTurno;
     public GameObject panelInstrucciones;
     public GameObject panelOpciones;
+
+    [Header("Validación de Nombre o Código")]
+    public TMP_InputField inputNombreColaborador;
+    public TextMeshProUGUI textoAvisoNombre;
 
     [Header("Conexión con otros Scripts")]
     public GestorTurnoEscritorio scriptTurno;
@@ -20,18 +25,35 @@ public class GestorMenuPrincipal : MonoBehaviour
         panelEscritorioTurno.SetActive(false);
         panelInstrucciones.SetActive(false);
         panelOpciones.SetActive(false);
+
+        if (textoAvisoNombre != null) textoAvisoNombre.text = "";
     }
 
     public void BotonJugar()
     {
         if (scriptAudio != null) scriptAudio.ReproducirClic();
+        if (textoAvisoNombre != null) textoAvisoNombre.text = "";
         panelMenuPrincipal.SetActive(false);
         panelIngresoTurno.SetActive(true);
     }
 
     public void BotonIniciarTurno()
     {
-        if (scriptAudio != null) scriptAudio.ReproducirClic();
+        if (inputNombreColaborador != null && string.IsNullOrWhiteSpace(inputNombreColaborador.text))
+        {
+            if (scriptAudio != null) scriptAudio.ReproducirError();
+            if (textoAvisoNombre != null)
+                textoAvisoNombre.text = "Digita tu nombre o código de colaborador para iniciar.";
+            return;
+        }
+
+        if (textoAvisoNombre != null) textoAvisoNombre.text = "";
+
+        if (scriptAudio != null)
+        {
+            scriptAudio.ReproducirClic();
+            scriptAudio.CambiarMusica(scriptAudio.musicaTurno);
+        }
         panelIngresoTurno.SetActive(false);
         panelEscritorioTurno.SetActive(true);
         scriptTurno.IniciarTurno();
@@ -53,7 +75,11 @@ public class GestorMenuPrincipal : MonoBehaviour
 
     public void BotonVolverMenu()
     {
-        if (scriptAudio != null) scriptAudio.ReproducirClic();
+        if (scriptAudio != null)
+        {
+            scriptAudio.ReproducirClic();
+            scriptAudio.CambiarMusica(scriptAudio.musicaMenu);
+        }
         panelIngresoTurno.SetActive(false);
         panelEscritorioTurno.SetActive(false);
         panelInstrucciones.SetActive(false);

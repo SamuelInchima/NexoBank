@@ -4,6 +4,7 @@ public class PistaClicable : MonoBehaviour
 {
     public GameObject marcaVisual;
     public GestorTurnoEscritorio gestor;
+    public string textoAnalisis;
     private bool yaEncontrada = false;
 
     public void AlHacerClicEnPista()
@@ -11,13 +12,13 @@ public class PistaClicable : MonoBehaviour
         if (yaEncontrada) return;
 
         yaEncontrada = true;
-        marcaVisual.SetActive(true);
-        gestor.RegistrarPistaEncontrada();
+        if (marcaVisual != null) marcaVisual.SetActive(true);
+        if (gestor != null) gestor.RegistrarPistaEncontrada(textoAnalisis);
     }
 
     public void ReiniciarPista()
     {
         yaEncontrada = false;
-        marcaVisual.SetActive(false);
+        if (marcaVisual != null) marcaVisual.SetActive(false);
     }
 }
