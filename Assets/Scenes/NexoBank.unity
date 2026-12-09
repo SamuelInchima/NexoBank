@@ -160,7 +160,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 180}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 854.2, y: 0.3}
+  m_AnchoredPosition: {x: 827.8, y: 0.3}
   m_SizeDelta: {x: 35, y: 35}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &7067713
@@ -803,8 +803,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 651.9, y: 59.3}
-  m_SizeDelta: {x: 175, y: 20}
+  m_AnchoredPosition: {x: 642.63, y: 59.3}
+  m_SizeDelta: {x: 168.82, y: 20}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &34751055
 GameObject:
@@ -823,7 +823,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &34751056
 RectTransform:
   m_ObjectHideFlags: 0
@@ -2121,8 +2121,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 676.2855, y: -242.915}
-  m_SizeDelta: {x: 1352.571, y: 485.83}
+  m_AnchoredPosition: {x: 660.0805, y: -242.915}
+  m_SizeDelta: {x: 1320.161, y: 485.83}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &158849499
 GameObject:
@@ -3445,10 +3445,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 620199479}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 655.5115, y: -3062.755}
-  m_SizeDelta: {x: 1311.023, y: 6125.51}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &240074855
 MonoBehaviour:
@@ -3473,45 +3473,8 @@ MonoBehaviour:
   m_text: " ========================================================\nCOLABORADOR:
     COLABORADOR SIN REGISTRO\nFECHA: 2026-11-25 14:48 | EVALUACI\xD3N: TURNO INTERACTIVO
     NEXOBANK\nEFECTIVIDAD: 100%\nDIAGN\xD3STICO:\nCERTIFICADO - LISTO PARA OPERAR\n\nDESGLOSE
-    POR CASO:\nCaso 1 (Hola): Acierto\n ========================================================\n\n\n
-    ========================================================\nCOLABORADOR: SAMUEL\nFECHA:
-    2026-12-02 21:51 | EVALUACI\xD3N: TURNO INTERACTIVO NEXOBANK\nEFECTIVIDAD: 100%\nDIAGN\xD3STICO:\nCERTIFICADO
-    - LISTO PARA OPERAR\n\nDESGLOSE POR CASO:\nCaso 1 (Hola): Acierto\n ========================================================\n\n\n
-    ========================================================\nCOLABORADOR: COLABORADOR
-    SIN REGISTRO\nFECHA: 2026-12-03 07:19 | EVALUACI\xD3N: TURNO INTERACTIVO NEXOBANK\nEFECTIVIDAD:
-    100%\nDIAGN\xD3STICO:\nCERTIFICADO - LISTO PARA OPERAR\n\nDESGLOSE POR CASO:\nCaso
-    1 (Hola): Acierto\n ========================================================\n\n\n
-    ========================================================\nCOLABORADOR: COLABORADOR
-    SIN REGISTRO\nFECHA: 2026-12-03 09:05 | EVALUACI\xD3N: TURNO INTERACTIVO NEXOBANK\nEFECTIVIDAD:
-    100%\nDIAGN\xD3STICO:\nCERTIFICADO - LISTO PARA OPERAR\n\nDESGLOSE POR CASO:\nCaso
-    1 (Hola): Acierto\n ========================================================\n\n\n
-    ========================================================\nCOLABORADOR: COLABORADOR
-    SIN REGISTRO\nFECHA: 2026-12-03 09:08 | EVALUACI\xD3N: TURNO INTERACTIVO NEXOBANK\nEFECTIVIDAD:
-    100%\nDIAGN\xD3STICO:\nCERTIFICADO - LISTO PARA OPERAR\n\nDESGLOSE POR CASO:\nCaso
-    1 (Hola): Acierto\n ========================================================\n\n\n
-    ========================================================\nCOLABORADOR: COLABORADOR
-    SIN REGISTRO\nFECHA: 2026-12-03 20:26 | EVALUACI\xD3N: TURNO INTERACTIVO NEXOBANK\nEFECTIVIDAD:
-    0%\nDIAGN\xD3STICO:\nRIESGO OPERATIVO - REQUIERE REPASO\n\nDESGLOSE POR CASO:\nCaso
-    1 (Hola): Error\nCaso 2 (Hola): Error\nCaso 3 (Hola): Error\n ========================================================\n\n\n
-    ========================================================\nCOLABORADOR: COLABORADOR
-    SIN REGISTRO\nFECHA: 2026-12-07 00:15 | EVALUACI\xD3N: TURNO INTERACTIVO NEXOBANK\nEFECTIVIDAD:
-    33%\nDIAGN\xD3STICO:\nENTRENAMIENTO EN CURSO \u2014 Consulta el Manual NexoBank
-    e int\xE9ntalo de nuevo\n\nDESGLOSE POR CASO:\nCaso 1 (Correo Oficial de Intranet):
-    Error\nCaso 2 (Dep\xF3sito Fraccionado (SARLAFT)): Acierto\nCaso 3 (Smishing
-    por WhatsApp): Acierto\nCaso 4 (Desbloqueo sin Titular (Habeas Data)): Error\nCaso
-    5 (Giro Empresarial Validado): Error\n ========================================================\n\n\n
-    ========================================================\nCOLABORADOR: COLABORADOR
-    SIN REGISTRO\nFECHA: 2026-12-07 00:16 | EVALUACI\xD3N: TURNO INTERACTIVO NEXOBANK\nEFECTIVIDAD:
-    100%\nDIAGN\xD3STICO:\nCERTIFICADO \u2014 Dominio s\xF3lido de normas NexoBank\n\nDESGLOSE
-    POR CASO:\nCaso 1 (Correo Oficial de Intranet): Acierto\nCaso 2 (Dep\xF3sito
-    Fraccionado (SARLAFT)): Acierto\nCaso 3 (Smishing por WhatsApp): Acierto\nCaso
-    4 (Desbloqueo sin Titular (Habeas Data)): Acierto\nCaso 5 (Giro Empresarial Validado):
-    Acierto\nCaso 6 (Llamada de Vishing): Acierto\n ========================================================\n\n\n
-    ========================================================\nCOLABORADOR: COLABORADOR
-    SIN REGISTRO\nFECHA: 2026-12-07 02:25 | EVALUACI\xD3N: TURNO INTERACTIVO NEXOBANK\nEFECTIVIDAD:
-    16%\nDIAGN\xD3STICO:\nENTRENAMIENTO EN CURSO \u2014 Consulta el Manual NexoBank
-    e int\xE9ntalo de nuevo\n\nDESGLOSE POR CASO:\nCaso 1 (Correo Oficial de Intranet):
-    Acierto\n ========================================================\n\n\n"
+    POR CASO:\nCaso 1 (Hola): Acierto\n\n========================================================\n
+    \n"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -3538,7 +3501,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 36
+  m_fontSize: 35.5
   m_fontSizeBase: 36
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -3859,9 +3822,9 @@ RectTransform:
   - {fileID: 2091307409}
   m_Father: {fileID: 234074422}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 713.495, y: -95.44}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 305, y: 155}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &259738429
@@ -7866,9 +7829,9 @@ RectTransform:
   m_Father: {fileID: 522194277}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
+  m_AnchorMax: {x: 1, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 20, y: -17}
+  m_SizeDelta: {x: 20, y: 0}
   m_Pivot: {x: 1, y: 1}
 --- !u!114 &449524699
 MonoBehaviour:
@@ -7913,8 +7876,8 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 1459684084}
   m_HandleRect: {fileID: 1459684083}
   m_Direction: 2
-  m_Value: 1
-  m_Size: 0.10161243
+  m_Value: 0
+  m_Size: 1
   m_NumberOfSteps: 0
   m_OnValueChanged:
     m_PersistentCalls:
@@ -8779,9 +8742,9 @@ RectTransform:
   m_Father: {fileID: 522194277}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
+  m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: -17}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &499449785
 MonoBehaviour:
@@ -9177,8 +9140,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -271.98886, y: -0.678}
-  m_SizeDelta: {x: 1326.023, y: 639.428}
+  m_AnchoredPosition: {x: -216, y: -0.678}
+  m_SizeDelta: {x: 1307.953, y: 639.428}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &522194278
 MonoBehaviour:
@@ -10957,7 +10920,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 15, y: -0.00002914469}
-  m_SizeDelta: {x: -15, y: 6125.51}
+  m_SizeDelta: {x: -15, y: 0}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &620199480
 MonoBehaviour:
@@ -12752,7 +12715,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &754965364
 RectTransform:
   m_ObjectHideFlags: 0
@@ -19314,7 +19277,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 227, y: -378}
+  m_AnchoredPosition: {x: 134, y: -378}
   m_SizeDelta: {x: 139.254, y: 61.455}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1190789230
@@ -19780,9 +19743,9 @@ RectTransform:
   - {fileID: 933211251}
   m_Father: {fileID: 234074422}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 232.83167, y: -95.44}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 305, y: 155}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1200865800
@@ -21426,7 +21389,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!114 &1293622367
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -23570,7 +23533,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: -295, y: 113}
-  m_SizeDelta: {x: 601.087, y: 600.86}
+  m_SizeDelta: {x: 645, y: 665.5}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1419002672
 MonoBehaviour:
@@ -23592,7 +23555,10 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: New Text
+  m_text: "Bienvenido a NexoBank.\n\nSimular\xE1s ser un nuevo asesor en periodo
+    de prueba dentro de nuestra entidad financiera. \n\nTu misi\xF3n ser\xE1 atender
+    clientes bajo estrictas normativas bancarias, detectar intentos de phishing \n\ny
+    demostrar tu criterio profesional bajo presi\xF3n.\n\nTu turno est\xE1 por comenzar..."
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -24373,8 +24339,8 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 83658469}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0.89838755}
-  m_AnchorMax: {x: 1, y: 1}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 20, y: 20}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -25316,9 +25282,9 @@ RectTransform:
   - {fileID: 337419270}
   m_Father: {fileID: 234074422}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 1194.1583, y: -95.44}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 305, y: 155}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1485046053
@@ -27993,7 +27959,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 550, y: -454}
+  m_AnchoredPosition: {x: 385, y: -454}
   m_SizeDelta: {x: 521.123, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1664733779
@@ -28049,7 +28015,7 @@ MonoBehaviour:
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
   m_fontSizeMax: 72
-  m_fontStyle: 0
+  m_fontStyle: 2
   m_HorizontalAlignment: 1
   m_VerticalAlignment: 256
   m_textAlignment: 65535
@@ -28421,12 +28387,12 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 37
+  m_fontSize: 33
   m_fontSizeBase: 37
   m_fontWeight: 400
   m_enableAutoSizing: 1
-  m_fontSizeMin: 26
-  m_fontSizeMax: 37
+  m_fontSizeMin: 23
+  m_fontSizeMax: 33
   m_fontStyle: 1
   m_HorizontalAlignment: 1
   m_VerticalAlignment: 256
@@ -28487,8 +28453,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -175.073, y: 1.05}
-  m_SizeDelta: {x: 1534.243, y: 127.899}
+  m_AnchoredPosition: {x: -184.188, y: 1.05}
+  m_SizeDelta: {x: 1455.287, y: 127.899}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &1701541920
 GameObject:
@@ -28737,7 +28703,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -736, y: -376.00003}
+  m_AnchoredPosition: {x: -637, y: -376.00003}
   m_SizeDelta: {x: 140, y: 65}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1712467352
@@ -31225,7 +31191,7 @@ RectTransform:
   m_Father: {fileID: 770871057}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
+  m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 20, y: 20}
   m_Pivot: {x: 0.5, y: 0.5}
@@ -32487,8 +32453,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -253, y: 183.671}
-  m_SizeDelta: {x: 1352.571, y: 642.656}
+  m_AnchoredPosition: {x: -215.79515, y: 178.9049}
+  m_SizeDelta: {x: 1320.161, y: 633.124}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1949773653
 MonoBehaviour:
@@ -33372,7 +33338,7 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 490760012}
   m_HandleRect: {fileID: 490760011}
   m_Direction: 0
-  m_Value: 1
+  m_Value: 0
   m_Size: 1
   m_NumberOfSteps: 0
   m_OnValueChanged:
@@ -33674,7 +33640,7 @@ RectTransform:
   m_Father: {fileID: 1904178592}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 10, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
