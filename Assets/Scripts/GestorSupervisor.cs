@@ -28,6 +28,9 @@ public class GestorSupervisor : MonoBehaviour
     public TextMeshProUGUI textoKpiBrecha;
     public TextMeshProUGUI textoPantallaHistorial;
 
+    [Header("Confirmación de Borrado")]
+    public GameObject panelConfirmarBorrado;
+
     [Header("Servidor en la Nube y Excel")]
     public string urlServidorNube = "";
     public string urlDescargaExcelNube = "";
@@ -40,8 +43,19 @@ public class GestorSupervisor : MonoBehaviour
     private string rutaArchivoCSV;
     private readonly string llaveSeguridadInterna = "ClaveCifrado_NexoBank_SENA_2026";
 
+    [Header("Botones con compatibilidad WebGL")]
+    public GameObject botonExportarResultados;
+
     void Start()
     {
+        if (panelConfirmarBorrado != null) panelConfirmarBorrado.SetActive(false);
+#if UNITY_WEBGL
+    if (botonExportarResultados != null)
+    {
+        botonExportarResultados.SetActive(false);
+    }
+#endif
+
 #if !UNITY_WEBGL
         if (!string.IsNullOrEmpty(carpetaRedCompartidaOpcional) && Directory.Exists(carpetaRedCompartidaOpcional))
         {
@@ -369,9 +383,22 @@ public class GestorSupervisor : MonoBehaviour
             }
         }
     }
+    public void BotonAbrirConfirmarBorrado()
+    {
+        if (scriptAudio != null) scriptAudio.ReproducirClic();
+        if (panelConfirmarBorrado != null) panelConfirmarBorrado.SetActive(true);
+    }
+
+    public void BotonCancelarBorrado()
+    {
+        if (scriptAudio != null) scriptAudio.ReproducirClic();
+        if (panelConfirmarBorrado != null) panelConfirmarBorrado.SetActive(false);
+    }
 
     public void BotonBorrarHistorial()
     {
+        if (panelConfirmarBorrado != null) panelConfirmarBorrado.SetActive(false);
+
 #if !UNITY_WEBGL
         if (File.Exists(rutaArchivoHistorial)) File.Delete(rutaArchivoHistorial);
         if (File.Exists(rutaArchivoCSV)) File.Delete(rutaArchivoCSV);
@@ -382,11 +409,13 @@ public class GestorSupervisor : MonoBehaviour
             StartCoroutine(CorrutinaBorrarHistorialNube());
         }
 
+        if (scriptAudio != null) scriptAudio.ReproducirClic();
         ProcesarYMostrarDashboard("");
     }
 
     public void BotonCerrarPanelesSupervisor()
     {
+        if (panelConfirmarBorrado != null) panelConfirmarBorrado.SetActive(false);
         inputClaveSupervisor.text = "";
         panelLoginSupervisor.SetActive(false);
         panelHistorialSupervisor.SetActive(false);

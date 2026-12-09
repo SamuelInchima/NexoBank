@@ -30,6 +30,7 @@ public class GestorTurnoEscritorio : MonoBehaviour
     public TextMeshProUGUI textoAnalisisPista;
     public TextMeshProUGUI textoGuiaPaso;
     public GameObject[] vidasVisuales;
+    public Color colorExplosionEstrella = new Color(0.96f, 0.62f, 0.04f);
     public GameObject barraGuiaPaso;
 
     [Header("Botones de Decisión (Opcionales para brillo visual)")]
@@ -334,7 +335,10 @@ public class GestorTurnoEscritorio : MonoBehaviour
             racha = 0;
             vidas--;
             if (vidas >= 0 && vidas < vidasVisuales.Length)
+            {
+                StartCoroutine(EfectoExplosionEstrella(vidasVisuales[vidas].transform));
                 vidasVisuales[vidas].SetActive(false);
+            }
 
             if (!string.IsNullOrEmpty(actual.categoriaNorma))
             {
@@ -375,6 +379,17 @@ public class GestorTurnoEscritorio : MonoBehaviour
         relojActivo = false;
         if (reproductorVoz != null) reproductorVoz.Stop();
         franjaFeedback.SetActive(false);
+        if (terminoPorTiempo)
+        {
+            for (int i = 0; i < vidasVisuales.Length; i++)
+            {
+                if (vidasVisuales[i] != null && vidasVisuales[i].activeSelf)
+                {
+                    StartCoroutine(EfectoExplosionEstrella(vidasVisuales[i].transform));
+                    vidasVisuales[i].SetActive(false);
+                }
+            }
+        }
         if (barraGuiaPaso != null) barraGuiaPaso.SetActive(false);
         panelResumenFinal.SetActive(true);
 
@@ -422,7 +437,7 @@ public class GestorTurnoEscritorio : MonoBehaviour
 
         ConfigurarMedalla(medallaCeroFraude, !terminoPorTiempo && !falloDigital && aciertos >= 4);
         ConfigurarMedalla(medallaGuardianNormas, !terminoPorTiempo && !falloNormativo && aciertos >= 4);
-        ConfigurarMedalla(medallaVelocidad, !terminoPorTiempo && tiempoRestante >= 60f && porcentaje >= 80);
+        ConfigurarMedalla(medallaVelocidad, !terminoPorTiempo && tiempoRestante >= (tiempoTotalTurno * 0.35f) && porcentaje >= 80);
 
         textoResumenFinal.text = "<b>" + tituloFinal + "</b>\n" +
                                  "Otorgado a: <b>" + nombreColaborador + "</b>\n\n" +
@@ -552,5 +567,97 @@ public class GestorTurnoEscritorio : MonoBehaviour
 
         if (desbloqueada)
             StartCoroutine(AnimarEscala(medalla.GetComponent<RectTransform>(), 0.55f, 1f, 0.28f));
+    }
+
+    IEnumerator EfectoExplosionEstrella(Transform estrella)
+    {
+        if (estrella == null) yield break;
+
+        int cantidadFragmentos = 16;
+        GameObject[] fragmentos = new GameObject[cantidadFragmentos];
+        Vector2[] velocidades = new Vector2[cantidadFragmentos];
+
+        Canvas canvasPrincipal = estrella.GetComponentInParent<Canvas>();
+        Transform contenedor = (canvasPrincipal != null) ? canvasPrincipal.transform : estrella.root;
+
+        Sprite spriteEstrella = null;
+        Image imgOriginal = estrella.GetComponent<Image>();
+        if (imgOriginal != null) spriteEstrella = imgOriginal.sprite;
+
+        // 1. Destello central que se expande de golpe en el lugar de la estrella
+        GameObject destello = new GameObject("DestelloEstrella");
+        destello.transform.SetParent(contenedor, false);
+        destello.transform.position = estrella.position;
+        destello.transform.SetAsLastSibling();
+
+        Image imgDestello = destello.AddComponent<Image>();
+        imgDestello.sprite = spriteEstrella;
+        imgDestello.color = Color.white;
+        imgDestello.raycastTarget = false;
+        destello.GetComponent<RectTransform>().sizeDelta = new Vector2(80f, 80f);
+
+        // 2. Fragmentos grandes que salen disparados en todas direcciones
+        for (int i = 0; i < cantidadFragmentos; i++)
+        {
+            GameObject f = new GameObject("FragmentoEstrella");
+            f.transform.SetParent(contenedor, false);
+            f.transform.position = estrella.position;
+            f.transform.SetAsLastSibling();
+
+            Image img = f.AddComponent<Image>();
+            img.sprite = spriteEstrella;
+            img.color = (i % 3 == 0) ? Color.white : colorExplosionEstrella;
+            img.raycastTarget = false;
+
+            float tamano = Random.Range(26f, 44f);
+            f.GetComponent<RectTransform>().sizeDelta = new Vector2(tamano, tamano);
+
+            float angulo = (i * (360f / cantidadFragmentos) + Random.Range(-12f, 12f)) * Mathf.Deg2Rad;
+            float fuerza = Random.Range(240f, 420f);
+            velocidades[i] = new Vector2(Mathf.Cos(angulo), Mathf.Sin(angulo)) * fuerza;
+            fragmentos[i] = f;
+        }
+
+        float t = 0f;
+        float duracion = 0.75f;
+
+        while (t < duracion)
+        {
+            t += Time.deltaTime;
+            float progreso = t / duracion;
+
+            // Animación del destello central (crece rápido y se apaga al inicio)
+            if (destello != null)
+            {
+                float progresoDestello = Mathf.Clamp01(t / 0.25f);
+                float escalaDestello = Mathf.Lerp(1f, 2.6f, progresoDestello);
+                destello.transform.localScale = new Vector3(escalaDestello, escalaDestello, 1f);
+                imgDestello.color = new Color(1f, 1f, 1f, 1f - progresoDestello);
+            }
+
+            // Animación de los 16 fragmentos con gravedad suave
+            for (int i = 0; i < cantidadFragmentos; i++)
+            {
+                if (fragmentos[i] != null)
+                {
+                    velocidades[i].y -= 450f * Time.deltaTime;
+                    fragmentos[i].transform.localPosition += (Vector3)(velocidades[i] * Time.deltaTime);
+                    fragmentos[i].transform.Rotate(0f, 0f, 480f * Time.deltaTime);
+
+                    float escala = Mathf.Lerp(1.25f, 0f, progreso);
+                    fragmentos[i].transform.localScale = new Vector3(escala, escala, 1f);
+
+                    Image img = fragmentos[i].GetComponent<Image>();
+                    img.color = new Color(img.color.r, img.color.g, img.color.b, 1f - progreso);
+                }
+            }
+            yield return null;
+        }
+
+        if (destello != null) Destroy(destello);
+        for (int i = 0; i < cantidadFragmentos; i++)
+        {
+            if (fragmentos[i] != null) Destroy(fragmentos[i]);
+        }
     }
 }
