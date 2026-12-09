@@ -1,0 +1,16 @@
+1. VERSIÓN JUGABLE EN NAVEGADOR (WEBGL — SIN INSTALAR):
+https://samiinchima.itch.io/nexobank
+
+2. DESCARGA DEL EJECUTABLE PORTÁTIL (WINDOWS 64 BITS):
+https://github.com/SamuelInchima/NexoBank/releases/tag/v2.0
+   (Nota: descomprimir toda la carpeta antes de abrir NexoBank.exe; en SmartScreen pulsar "Más información" -> "Ejecutar de todas formas").
+
+4. REPOSITORIO OFICIAL EN GITHUB (CÓDIGO FUENTE Y DOCUMENTACIÓN /docs):
+https://github.com/SamuelInchima/NexoBank
+
+5. BASE DE DATOS EN LA NUBE (GOOGLE SHEETS - SOLO LECTURA):
+https://docs.google.com/spreadsheets/d/1oY1FKlh3d5VM8km7DBYrhlOP9tjNYoh0hk78gBHbauE/edit?usp=sharing
+(Nota: al finalizar un turno en el simulador, el registro se sincroniza
+   automáticamente en la pestaña "Datos" y actualiza "Dashboard_RRHH".
+   Por seguridad, este enlace es de consulta exclusiva para evaluación y no
+   se publica en el repositorio abierto de GitHub).
