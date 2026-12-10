@@ -28,6 +28,8 @@ public class ImpresoraCasoUI : MonoBehaviour
     private bool imprimiendo = false;
     private bool yaImpreso = false;
 
+    public bool EstaListaParaInspeccion => yaImpreso && !imprimiendo;
+
     void Awake()
     {
         if (documentoImpreso != null)
@@ -108,7 +110,10 @@ public class ImpresoraCasoUI : MonoBehaviour
         if (textoEstadoImpresora != null) textoEstadoImpresora.text = "Orden impresa";
 
         if (scriptTurno != null)
-            scriptTurno.ActualizarGuia("Paso 1: Haz clic en 2 detalles clave dentro de la orden impresa (0 / 2).");
+        {
+            int req = scriptTurno.ObtenerPistasNecesariasCasoActual();
+            scriptTurno.ActualizarGuia("Paso 1: Haz clic en " + req + " detalles clave dentro de la orden impresa (0 / " + req + ").");
+        }
 
         if (ocultarImpresoraAlTerminar && visualImpresora != null)
         {

@@ -57,14 +57,14 @@ public class GestorOpciones : MonoBehaviour
         // 2. Iniciamos el brillo al máximo (1.0 = sin oscuridad) para que el juego se vea nítido.
         if (sliderBrillo != null)
         {
-            sliderBrillo.value = 1f;
+            sliderBrillo.SetValueWithoutNotify(1f);
             CambiarBrillo();
         }
 
-        // 3. Sincronizamos la casilla de Pantalla Completa con el estado actual del monitor.
+        // 3. Sincronizamos la casilla "Modo Ventana" con el estado actual sin disparar CambiarModoPantalla.
         if (togglePantallaCompleta != null)
         {
-            togglePantallaCompleta.isOn = Screen.fullScreen;
+            togglePantallaCompleta.SetIsOnWithoutNotify(!Screen.fullScreen);
         }
 
         // 4. Sincronizamos las barras de volumen y la casilla de música con los parlantes de GestorAudio.
@@ -73,15 +73,15 @@ public class GestorOpciones : MonoBehaviour
             if (scriptAudio.reproductorMusica != null)
             {
                 if (sliderVolumenMusica != null)
-                    sliderVolumenMusica.value = scriptAudio.reproductorMusica.volume;
+                    sliderVolumenMusica.SetValueWithoutNotify(scriptAudio.reproductorMusica.volume);
 
                 if (toggleMusicaSiNo != null)
-                    toggleMusicaSiNo.isOn = !scriptAudio.reproductorMusica.mute;
+                    toggleMusicaSiNo.SetIsOnWithoutNotify(!scriptAudio.reproductorMusica.mute);
             }
 
             if (scriptAudio.reproductorEfectos != null && sliderVolumenSonidos != null)
             {
-                sliderVolumenSonidos.value = scriptAudio.reproductorEfectos.volume;
+                sliderVolumenSonidos.SetValueWithoutNotify(scriptAudio.reproductorEfectos.volume);
             }
         }
     }
@@ -90,7 +90,6 @@ public class GestorOpciones : MonoBehaviour
     // SECCIÓN 4: MÉTODOS PARA ABRIR Y CERRAR EL PANEL DE OPCIONES
     // =========================================================================
 
-    // Se conecta al botón "Opciones" en el Menú Principal.
     // Se conecta al botón "Opciones" en el Menú Principal.
     public void BotonAbrirOpciones()
     {
@@ -106,7 +105,7 @@ public class GestorOpciones : MonoBehaviour
     public void BotonCerrarOpciones()
     {
         if (scriptAudio != null) scriptAudio.ReproducirClic();
-        panelOpciones.SetActive(false);
+        if (panelOpciones != null) panelOpciones.SetActive(false);
     }
 
     // =========================================================================
