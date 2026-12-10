@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.UI;
 using System.Collections;
 
 public class LlamadaVishingUI : MonoBehaviour
@@ -17,12 +16,9 @@ public class LlamadaVishingUI : MonoBehaviour
 
     private bool yaContestada = false;
 
-    public bool EstaListaParaInspeccion => yaContestada && (panelTapaLlamada == null || !panelTapaLlamada.activeSelf);
-
     void OnEnable()
     {
         yaContestada = false;
-        ActualizarInteraccionPistas(false);
         if (panelTapaLlamada != null) panelTapaLlamada.SetActive(true);
 
         if (reproductorLlamada != null && sonidoTimbre != null)
@@ -50,19 +46,7 @@ public class LlamadaVishingUI : MonoBehaviour
         yaContestada = true;
 
         if (panelTapaLlamada != null) panelTapaLlamada.SetActive(false);
-        ActualizarInteraccionPistas(true);
         StartCoroutine(SecuenciaContestar());
-    }
-
-    private void ActualizarInteraccionPistas(bool habilitada)
-    {
-        PistaClicable[] pistas = GetComponentsInChildren<PistaClicable>(true);
-        for (int i = 0; i < pistas.Length; i++)
-        {
-            if (pistas[i] == null) continue;
-            Button btn = pistas[i].GetComponent<Button>();
-            if (btn != null) btn.interactable = habilitada;
-        }
     }
 
     IEnumerator SecuenciaContestar()
@@ -79,10 +63,7 @@ public class LlamadaVishingUI : MonoBehaviour
         }
 
         if (scriptTurno != null)
-        {
-            int req = scriptTurno.ObtenerPistasNecesariasCasoActual();
-            scriptTurno.ActualizarGuia("Paso 1: Escucha la llamada y haz clic en " + req + " señales de alerta (0 / " + req + ").");
-        }
+            scriptTurno.ActualizarGuia("Paso 1: Escucha la llamada y haz clic en 2 señales de alerta.");
 
         yield return new WaitForSeconds(0.35f);
 

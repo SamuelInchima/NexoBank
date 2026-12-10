@@ -10,7 +10,6 @@ public class GestorSupervisor : MonoBehaviour
 {
     [Header("Registro del Colaborador")]
     public TMP_InputField inputNombreJugador;
-    public GestorPadronColaboradores scriptPadron;
 
     [Header("Panel de Contraseña (Login Supervisor)")]
     public GameObject panelLoginSupervisor;
@@ -33,7 +32,6 @@ public class GestorSupervisor : MonoBehaviour
     public GameObject panelConfirmarBorrado;
 
     [Header("Servidor en la Nube y Excel")]
-    public bool habilitarSincronizacionNube = false;
     public string urlServidorNube = "";
     public string urlDescargaExcelNube = "";
     public string carpetaRedCompartidaOpcional = "";
@@ -78,47 +76,13 @@ public class GestorSupervisor : MonoBehaviour
 
         if (PlayerPrefs.HasKey("ClaveSupervisorCifrada"))
         {
-            claveSecreta = DescifrarTexto(PlayerPrefs.GetString("ClaveSupervisorCifrada"), claveSecreta);
+            claveSecreta = DescifrarTexto(PlayerPrefs.GetString("ClaveSupervisorCifrada"));
         }
 
-        if (UsarNubeActiva())
+        if (!string.IsNullOrEmpty(urlServidorNube))
         {
             StartCoroutine(CorrutinaSincronizarClaveGlobal());
         }
-    }
-
-    private bool UsarNubeActiva()
-    {
-        return habilitarSincronizacionNube && !string.IsNullOrEmpty(urlServidorNube);
-    }
-
-    private bool EsRespuestaNubeInvalida(string texto)
-    {
-        if (string.IsNullOrWhiteSpace(texto)) return true;
-        string lower = texto.ToLowerInvariant();
-        return lower.Contains("<html") || lower.Contains("<!doctype") || lower.Contains("<head") || lower.Contains("<body") || lower.Contains("<script");
-    }
-
-    private bool TieneRegistrosEjecutivosValidos(string texto)
-    {
-        if (string.IsNullOrWhiteSpace(texto)) return false;
-        string[] lineas = texto.Split('\n');
-        for (int i = 0; i < lineas.Length; i++)
-        {
-            string l = lineas[i].Trim();
-            if (string.IsNullOrEmpty(l)) continue;
-            if (l.Split('|').Length >= 6) return true;
-        }
-        return false;
-    }
-
-    private void AbrirRutaLocal(string ruta)
-    {
-#if !UNITY_WEBGL
-        if (string.IsNullOrEmpty(ruta)) return;
-        string uri = new Uri(Path.GetFullPath(ruta)).AbsoluteUri;
-        Application.OpenURL(uri);
-#endif
     }
 
     private IEnumerator CorrutinaSincronizarClaveGlobal()
@@ -127,14 +91,10 @@ public class GestorSupervisor : MonoBehaviour
         {
             yield return peticion.SendWebRequest();
 
-            if (peticion.result == UnityWebRequest.Result.Success && peticion.downloadHandler != null)
+            if (peticion.result == UnityWebRequest.Result.Success && !string.IsNullOrEmpty(peticion.downloadHandler.text))
             {
-                string claveDescargada = peticion.downloadHandler.text != null ? peticion.downloadHandler.text.Trim() : "";
-                if (!EsRespuestaNubeInvalida(claveDescargada)
-                    && !claveDescargada.Contains("\n")
-                    && !claveDescargada.Contains("<")
-                    && claveDescargada.Length >= 4
-                    && claveDescargada.Length <= 64)
+                string claveDescargada = peticion.downloadHandler.text.Trim();
+                if (claveDescargada.Length >= 4)
                 {
                     claveSecreta = claveDescargada;
                     PlayerPrefs.SetString("ClaveSupervisorCifrada", CifrarTexto(claveSecreta));
@@ -157,7 +117,7 @@ public class GestorSupervisor : MonoBehaviour
         PlayerPrefs.SetString("ClaveSupervisorCifrada", CifrarTexto(claveSecreta));
         PlayerPrefs.Save();
 
-        if (UsarNubeActiva())
+        if (!string.IsNullOrEmpty(urlServidorNube))
         {
             StartCoroutine(CorrutinaSubirNuevaClaveGlobal(claveSecreta));
         }
@@ -195,14 +155,10 @@ public class GestorSupervisor : MonoBehaviour
         }
     }
 
-    public void GuardarEvaluacionJugador(string nombreModulo, int promedio, int segundosUsados, string estadoCorto, string diagnosticoLargo, string normasFalladas, int falsosNegativosCriticos = 0, int falsosPositivosOperativos = 0)
+    public void GuardarEvaluacionJugador(string nombreModulo, int promedio, int segundosUsados, string estadoCorto, string diagnosticoLargo, string normasFalladas)
     {
         string codigoEmpleado = "COLAB-ANON";
-        if (scriptPadron != null && scriptPadron.TieneSesionActiva && !string.IsNullOrEmpty(scriptPadron.EtiquetaReporte))
-        {
-            codigoEmpleado = scriptPadron.EtiquetaReporte.Trim().Replace("|", "-").Replace(";", ",");
-        }
-        else if (inputNombreJugador != null && !string.IsNullOrEmpty(inputNombreJugador.text))
+        if (inputNombreJugador != null && !string.IsNullOrEmpty(inputNombreJugador.text))
         {
             codigoEmpleado = inputNombreJugador.text.Trim().Replace("|", "-").Replace(";", ",");
         }
@@ -210,7 +166,7 @@ public class GestorSupervisor : MonoBehaviour
         string fechaActual = DateTime.Now.ToString("yyyy-MM-dd HH:mm");
         string brechasLimpias = string.IsNullOrEmpty(normasFalladas) ? "Ninguna" : normasFalladas.Replace("|", "-").Replace(";", ",");
 
-        string lineaCompacta = fechaActual + " | " + codigoEmpleado + " | " + promedio + "% | " + segundosUsados + "s | " + estadoCorto + " | " + brechasLimpias + " | BrechasCriticas: " + falsosNegativosCriticos + " (FP: " + falsosPositivosOperativos + ")";
+        string lineaCompacta = fechaActual + " | " + codigoEmpleado + " | " + promedio + "% | " + segundosUsados + "s | " + estadoCorto + " | " + brechasLimpias;
 
 #if !UNITY_WEBGL
         string historialAnterior = LeerYDescifrarArchivoLocal();
@@ -220,14 +176,14 @@ public class GestorSupervisor : MonoBehaviour
         UTF8Encoding utf8ConTildes = new UTF8Encoding(true);
         if (!File.Exists(rutaArchivoCSV))
         {
-            File.WriteAllText(rutaArchivoCSV, "Fecha;Colaborador;Evaluacion;Efectividad;TiempoSeg;Estado;Brechas;BrechasCriticas;FalsosPositivos\n", utf8ConTildes);
+            File.WriteAllText(rutaArchivoCSV, "Fecha;Colaborador;Evaluacion;Efectividad;TiempoSeg;Estado;Brechas\n", utf8ConTildes);
         }
 
-        string filaExcel = fechaActual + ";" + codigoEmpleado + ";" + nombreModulo + ";" + promedio + "%;" + segundosUsados + ";" + estadoCorto + ";" + brechasLimpias + ";" + falsosNegativosCriticos + ";" + falsosPositivosOperativos + "\n";
+        string filaExcel = fechaActual + ";" + codigoEmpleado + ";" + nombreModulo + ";" + promedio + "%;" + segundosUsados + ";" + estadoCorto + ";" + brechasLimpias + "\n";
         File.AppendAllText(rutaArchivoCSV, filaExcel, utf8ConTildes);
 #endif
 
-        if (UsarNubeActiva())
+        if (!string.IsNullOrEmpty(urlServidorNube))
         {
             StartCoroutine(CorrutinaEnviarReporteNube(fechaActual, codigoEmpleado, nombreModulo, promedio + "%", estadoCorto, lineaCompacta));
         }
@@ -252,19 +208,15 @@ public class GestorSupervisor : MonoBehaviour
 
     private IEnumerator CorrutinaDescargarHistorialNube()
     {
-        if (textoPantallaHistorial != null)
-            textoPantallaHistorial.text = "Conectando con el servidor de NexoBank...\nCalculando indicadores del equipo...";
+        textoPantallaHistorial.text = "Conectando con el servidor de NexoBank...\nCalculando indicadores del equipo...";
 
         using (UnityWebRequest peticionWeb = UnityWebRequest.Get(urlServidorNube + "?accion=historial"))
         {
             yield return peticionWeb.SendWebRequest();
 
-            string respuesta = (peticionWeb.downloadHandler != null) ? peticionWeb.downloadHandler.text : "";
-            if (peticionWeb.result == UnityWebRequest.Result.Success
-                && !EsRespuestaNubeInvalida(respuesta)
-                && TieneRegistrosEjecutivosValidos(respuesta))
+            if (peticionWeb.result == UnityWebRequest.Result.Success && !string.IsNullOrEmpty(peticionWeb.downloadHandler.text))
             {
-                ProcesarYMostrarDashboard(respuesta);
+                ProcesarYMostrarDashboard(peticionWeb.downloadHandler.text);
             }
             else
             {
@@ -277,7 +229,7 @@ public class GestorSupervisor : MonoBehaviour
     {
         if (string.IsNullOrEmpty(textoCrudo))
         {
-            if (textoKpiEvaluados != null) textoKpiEvaluados.text = "Evaluados: 0\nHab: 0 | Cond: 0 | No: 0";
+            if (textoKpiEvaluados != null) textoKpiEvaluados.text = "Evaluados: 0";
             if (textoKpiPromedio != null) textoKpiPromedio.text = "Promedio: 0%";
             if (textoKpiBrecha != null) textoKpiBrecha.text = "Mayor brecha: Ninguna";
             textoPantallaHistorial.text = "Aún no hay turnos registrados en NexoBank.";
@@ -286,9 +238,6 @@ public class GestorSupervisor : MonoBehaviour
 
         string[] lineas = textoCrudo.Split('\n');
         int totalEvaluados = 0;
-        int totalHabilitados = 0;
-        int totalCondicionados = 0;
-        int totalNoHabilitados = 0;
         int sumaPuntajes = 0;
 
         int fallosHabeas = 0;
@@ -296,7 +245,7 @@ public class GestorSupervisor : MonoBehaviour
         int fallosToken = 0;
         int fallosDigital = 0;
 
-        string tablaLimpia = "FECHA | COLABORADOR | EFECTIVIDAD | TIEMPO | ESTADO | BRECHAS | RIESGO\n";
+        string tablaLimpia = "FECHA | COLABORADOR | EFECTIVIDAD | TIEMPO | ESTADO | BRECHAS\n";
         tablaLimpia += " ----------------------------------------------------------------------\n";
 
         for (int i = 0; i < lineas.Length; i++)
@@ -317,20 +266,6 @@ public class GestorSupervisor : MonoBehaviour
                     sumaPuntajes += puntajeNumero;
                 }
 
-                string estadoFila = partes[4].Trim().ToLowerInvariant();
-                if (estadoFila.Contains("condicionado"))
-                {
-                    totalCondicionados++;
-                }
-                else if (estadoFila == "habilitado" || estadoFila == "completado")
-                {
-                    totalHabilitados++;
-                }
-                else
-                {
-                    totalNoHabilitados++;
-                }
-
                 string brechas = partes[5];
                 if (brechas.Contains("Habeas")) fallosHabeas++;
                 if (brechas.Contains("SARLAFT")) fallosSarlaft++;
@@ -349,8 +284,7 @@ public class GestorSupervisor : MonoBehaviour
         if (fallosToken > maxFallos) { maxFallos = fallosToken; mayorBrecha = "Firmas/Token (" + fallosToken + " fallos)"; }
         if (fallosDigital > maxFallos) { maxFallos = fallosDigital; mayorBrecha = "Seguridad Digital (" + fallosDigital + " fallos)"; }
 
-        if (textoKpiEvaluados != null)
-            textoKpiEvaluados.text = "Evaluados: " + totalEvaluados + "\nHab: " + totalHabilitados + " | Cond: " + totalCondicionados + " | No: " + totalNoHabilitados;
+        if (textoKpiEvaluados != null) textoKpiEvaluados.text = "Evaluados: " + totalEvaluados;
         if (textoKpiPromedio != null) textoKpiPromedio.text = "Promedio: " + promedioEquipo + "%";
         if (textoKpiBrecha != null) textoKpiBrecha.text = "Brecha principal: " + mayorBrecha;
 
@@ -380,7 +314,7 @@ public class GestorSupervisor : MonoBehaviour
         return Convert.ToBase64String(bytesTexto);
     }
 
-    private string DescifrarTexto(string textoEnBase64, string valorPorDefecto = "")
+    private string DescifrarTexto(string textoEnBase64)
     {
         try
         {
@@ -395,7 +329,7 @@ public class GestorSupervisor : MonoBehaviour
         }
         catch
         {
-            return valorPorDefecto;
+            return "Nexo2026";
         }
     }
 
@@ -403,7 +337,7 @@ public class GestorSupervisor : MonoBehaviour
     {
 #if !UNITY_WEBGL
         if (!File.Exists(rutaArchivoHistorial)) return "";
-        return DescifrarTexto(File.ReadAllText(rutaArchivoHistorial), "");
+        return DescifrarTexto(File.ReadAllText(rutaArchivoHistorial));
 #else
         return "";
 #endif
@@ -411,11 +345,11 @@ public class GestorSupervisor : MonoBehaviour
 
     public void BotonAbrirLoginSupervisor()
     {
-        if (inputClaveSupervisor != null) inputClaveSupervisor.text = "";
+        inputClaveSupervisor.text = "";
         if (textoErrorClave != null) textoErrorClave.text = "";
-        if (panelLoginSupervisor != null) panelLoginSupervisor.SetActive(true);
+        panelLoginSupervisor.SetActive(true);
 
-        if (UsarNubeActiva())
+        if (!string.IsNullOrEmpty(urlServidorNube))
         {
             StartCoroutine(CorrutinaSincronizarClaveGlobal());
         }
@@ -423,17 +357,15 @@ public class GestorSupervisor : MonoBehaviour
 
     public void BotonVerificarContraseña()
     {
-        if (inputClaveSupervisor == null) return;
-
         if (inputClaveSupervisor.text == claveSecreta)
         {
             if (scriptAudio != null) scriptAudio.ReproducirAcierto();
 
             inputClaveSupervisor.text = "";
-            if (panelLoginSupervisor != null) panelLoginSupervisor.SetActive(false);
-            if (panelHistorialSupervisor != null) panelHistorialSupervisor.SetActive(true);
+            panelLoginSupervisor.SetActive(false);
+            panelHistorialSupervisor.SetActive(true);
 
-            if (UsarNubeActiva())
+            if (!string.IsNullOrEmpty(urlServidorNube))
             {
                 StartCoroutine(CorrutinaDescargarHistorialNube());
             }
@@ -472,7 +404,7 @@ public class GestorSupervisor : MonoBehaviour
         if (File.Exists(rutaArchivoCSV)) File.Delete(rutaArchivoCSV);
 #endif
 
-        if (UsarNubeActiva())
+        if (!string.IsNullOrEmpty(urlServidorNube))
         {
             StartCoroutine(CorrutinaBorrarHistorialNube());
         }
@@ -484,9 +416,9 @@ public class GestorSupervisor : MonoBehaviour
     public void BotonCerrarPanelesSupervisor()
     {
         if (panelConfirmarBorrado != null) panelConfirmarBorrado.SetActive(false);
-        if (inputClaveSupervisor != null) inputClaveSupervisor.text = "";
-        if (panelLoginSupervisor != null) panelLoginSupervisor.SetActive(false);
-        if (panelHistorialSupervisor != null) panelHistorialSupervisor.SetActive(false);
+        inputClaveSupervisor.text = "";
+        panelLoginSupervisor.SetActive(false);
+        panelHistorialSupervisor.SetActive(false);
     }
 
     public void BotonDescargarExcelCSV()
@@ -499,7 +431,7 @@ public class GestorSupervisor : MonoBehaviour
 #else
         if (File.Exists(rutaArchivoCSV))
         {
-            AbrirRutaLocal(rutaArchivoCSV);
+            Application.OpenURL(rutaArchivoCSV);
         }
         else if (!string.IsNullOrEmpty(urlDescargaExcelNube))
         {
@@ -511,7 +443,6 @@ public class GestorSupervisor : MonoBehaviour
     public void BotonExportarInformePDF()
     {
 #if !UNITY_WEBGL
-        if (textoPantallaHistorial == null) return;
         string contenidoHistorial = textoPantallaHistorial.text;
         if (string.IsNullOrEmpty(contenidoHistorial)) return;
 
@@ -535,7 +466,7 @@ public class GestorSupervisor : MonoBehaviour
             "<pre>" + contenidoHistorial + "</pre></div></body></html>";
 
         File.WriteAllText(rutaInformeHTML, plantillaInforme);
-        AbrirRutaLocal(rutaInformeHTML);
+        Application.OpenURL(rutaInformeHTML);
 #endif
     }
 }

@@ -39,7 +39,7 @@ public class GestorIntroCinematica : MonoBehaviour
     public float duracionFundidoTexto = 1.2f;
 
     [Tooltip("Segundos que el texto permanece visible para leerlo")]
-    public float tiempoLectura = 4.5f;
+    public float tiempoLectura = 6.0f;
 
     [Tooltip("Segundos que tarda el fondo negro en desvanecerse para mostrar el Menú Principal")]
     public float duracionFundidoAlMenu = 1.2f;
@@ -48,28 +48,11 @@ public class GestorIntroCinematica : MonoBehaviour
     private CanvasGroup grupoPanelNegro;
     private CanvasGroup grupoTextoNarrativo;
     private bool introActiva = false;
-    private bool inicializada = false;
 
     // =========================================================================
-    // AWAKE / START: ARRANCA LA PANTALLA EN NEGRO DESDE EL PRIMER FRAME
+    // START: ARRANCA LA PANTALLA EN NEGRO AL ABRIR EL JUEGO
     // =========================================================================
-    void Awake()
-    {
-        InicializarVisualIntro();
-    }
-
     void Start()
-    {
-        if (!inicializada) InicializarVisualIntro();
-        if (panelIntroCinematica == null || textoNarrativo == null) return;
-
-        if (introActiva)
-        {
-            StartCoroutine(ReproducirIntroUnica());
-        }
-    }
-
-    private void InicializarVisualIntro()
     {
         if (panelIntroCinematica == null || textoNarrativo == null) return;
 
@@ -91,12 +74,13 @@ public class GestorIntroCinematica : MonoBehaviour
 
         if (textoAvisoSaltar != null) textoAvisoSaltar.gameObject.SetActive(true);
 
+        // 4. Iniciamos la secuencia de fundido único.
         introActiva = true;
-        inicializada = true;
+        StartCoroutine(ReproducirIntroUnica());
     }
 
     // =========================================================================
-    // UPDATE: ESCUCHA TECLADO / CLIC Y ANIMA EL AVISO DE SALTAR
+    // UPDATE: ESCUCHA LA TECLA ESPACIO Y ANIMA EL AVISO DE SALTAR
     // =========================================================================
     void Update()
     {
@@ -108,29 +92,19 @@ public class GestorIntroCinematica : MonoBehaviour
             textoAvisoSaltar.alpha = 0.35f + Mathf.PingPong(Time.time * 0.7f, 0.65f);
         }
 
-        // Si el jugador presiona Espacio, Enter, Escape o hace clic, saltamos al Menú Principal.
-        if (SePresionoSaltar())
+        // Si el jugador presiona Espacio, saltamos suavemente al Menú Principal.
+        if (SePresionoEspacio())
         {
             SaltarIntro();
         }
     }
 
-    private bool SePresionoSaltar()
+    private bool SePresionoEspacio()
     {
 #if ENABLE_INPUT_SYSTEM
-        bool teclaSaltar = Keyboard.current != null && (
-            Keyboard.current.spaceKey.wasPressedThisFrame ||
-            Keyboard.current.enterKey.wasPressedThisFrame ||
-            Keyboard.current.numpadEnterKey.wasPressedThisFrame ||
-            Keyboard.current.escapeKey.wasPressedThisFrame);
-        bool clicSaltar = Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame;
-        return teclaSaltar || clicSaltar;
+        return Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame;
 #else
-        return Input.GetKeyDown(KeyCode.Space)
-            || Input.GetKeyDown(KeyCode.Return)
-            || Input.GetKeyDown(KeyCode.KeypadEnter)
-            || Input.GetKeyDown(KeyCode.Escape)
-            || Input.GetMouseButtonDown(0);
+        return Input.GetKeyDown(KeyCode.Space);
 #endif
     }
 

@@ -17,76 +17,37 @@ public class GestorMenuPrincipal : MonoBehaviour
     [Header("Conexión con otros Scripts")]
     public GestorTurnoEscritorio scriptTurno;
     public GestorAudio scriptAudio;
-    public GestorSupervisor scriptSupervisor;
-    public GestorPadronColaboradores scriptPadron;
 
     void Start()
     {
-        if (panelMenuPrincipal != null) panelMenuPrincipal.SetActive(true);
-        if (panelIngresoTurno != null) panelIngresoTurno.SetActive(false);
-        if (panelEscritorioTurno != null) panelEscritorioTurno.SetActive(false);
-        if (panelInstrucciones != null) panelInstrucciones.SetActive(false);
-        if (panelOpciones != null) panelOpciones.SetActive(false);
-        if (scriptSupervisor != null) scriptSupervisor.BotonCerrarPanelesSupervisor();
-
-        if (inputNombreColaborador != null)
-            inputNombreColaborador.onEndEdit.AddListener(ActualizarVistaPreviaCodigo);
+        panelMenuPrincipal.SetActive(true);
+        panelIngresoTurno.SetActive(false);
+        panelEscritorioTurno.SetActive(false);
+        panelInstrucciones.SetActive(false);
+        panelOpciones.SetActive(false);
 
         if (textoAvisoNombre != null) textoAvisoNombre.text = "";
-    }
-
-    void OnDestroy()
-    {
-        if (inputNombreColaborador != null)
-            inputNombreColaborador.onEndEdit.RemoveListener(ActualizarVistaPreviaCodigo);
-    }
-
-    private void ActualizarVistaPreviaCodigo(string valor)
-    {
-        if (scriptPadron == null || textoAvisoNombre == null) return;
-        if (string.IsNullOrWhiteSpace(valor))
-        {
-            textoAvisoNombre.text = scriptPadron.ObtenerMensajeEstadoInicial();
-            return;
-        }
-        scriptPadron.ValidarCodigo(valor, out _, out string mensaje);
-        textoAvisoNombre.text = mensaje;
     }
 
     public void BotonJugar()
     {
         if (scriptAudio != null) scriptAudio.ReproducirClic();
-        if (textoAvisoNombre != null)
-            textoAvisoNombre.text = (scriptPadron != null) ? scriptPadron.ObtenerMensajeEstadoInicial() : "";
+        if (textoAvisoNombre != null) textoAvisoNombre.text = "";
         panelMenuPrincipal.SetActive(false);
         panelIngresoTurno.SetActive(true);
     }
 
     public void BotonIniciarTurno()
     {
-        string codigoIngresado = (inputNombreColaborador != null) ? inputNombreColaborador.text : "";
-
-        if (scriptPadron != null)
-        {
-            if (!scriptPadron.IniciarSesionColaborador(codigoIngresado, out string mensajeValidacion))
-            {
-                if (scriptAudio != null) scriptAudio.ReproducirError();
-                if (textoAvisoNombre != null) textoAvisoNombre.text = mensajeValidacion;
-                return;
-            }
-            if (textoAvisoNombre != null) textoAvisoNombre.text = mensajeValidacion;
-        }
-        else if (inputNombreColaborador != null && string.IsNullOrWhiteSpace(codigoIngresado))
+        if (inputNombreColaborador != null && string.IsNullOrWhiteSpace(inputNombreColaborador.text))
         {
             if (scriptAudio != null) scriptAudio.ReproducirError();
             if (textoAvisoNombre != null)
                 textoAvisoNombre.text = "Digita tu nombre o código de colaborador para iniciar.";
             return;
         }
-        else if (textoAvisoNombre != null)
-        {
-            textoAvisoNombre.text = "";
-        }
+
+        if (textoAvisoNombre != null) textoAvisoNombre.text = "";
 
         if (scriptAudio != null)
         {
@@ -105,6 +66,13 @@ public class GestorMenuPrincipal : MonoBehaviour
         panelInstrucciones.SetActive(true);
     }
 
+    public void BotonOpciones()
+    {
+        if (scriptAudio != null) scriptAudio.ReproducirClic();
+        panelMenuPrincipal.SetActive(false);
+        panelOpciones.SetActive(true);
+    }
+
     public void BotonVolverMenu()
     {
         if (scriptAudio != null)
@@ -112,12 +80,11 @@ public class GestorMenuPrincipal : MonoBehaviour
             scriptAudio.ReproducirClic();
             scriptAudio.CambiarMusica(scriptAudio.musicaMenu);
         }
-        if (panelIngresoTurno != null) panelIngresoTurno.SetActive(false);
-        if (panelEscritorioTurno != null) panelEscritorioTurno.SetActive(false);
-        if (panelInstrucciones != null) panelInstrucciones.SetActive(false);
-        if (panelOpciones != null) panelOpciones.SetActive(false);
-        if (scriptSupervisor != null) scriptSupervisor.BotonCerrarPanelesSupervisor();
-        if (panelMenuPrincipal != null) panelMenuPrincipal.SetActive(true);
+        panelIngresoTurno.SetActive(false);
+        panelEscritorioTurno.SetActive(false);
+        panelInstrucciones.SetActive(false);
+        panelOpciones.SetActive(false);
+        panelMenuPrincipal.SetActive(true);
     }
 
     public void BotonSalir()

@@ -36,8 +36,8 @@ This section is managed by Funplay MCP for Unity. Everything between the begin a
 
 ## Project
 
-- Project root: `/mnt/IgniteDrive/Proyectos_Unity/NexoBank`
-- Product name: `NexoBank`
+- Project root: `C:\Users\samue\GitHub - Unity Projects\Proyecto_Final`
+- Product name: `Proyecto Formativo - NexoBank`
 
 ## Notes
 
