@@ -19,23 +19,38 @@ public class ZoomYMoverUI : MonoBehaviour, IDragHandler, IScrollHandler
 
     void Awake()
     {
-        rectObjeto = GetComponent<RectTransform>();
-        posicionInicial = rectObjeto.anchoredPosition;
-        escalaInicial = rectObjeto.localScale;
-        inicializado = true;
-
-        if (canvasPrincipal == null)
-            canvasPrincipal = GetComponentInParent<Canvas>();
+        AsegurarInicializacion();
     }
 
     void OnEnable()
     {
-        if (inicializado && reiniciarAlAbrir)
+        AsegurarInicializacion();
+        if (reiniciarAlAbrir)
             BotonRestablecer();
+    }
+
+    void AsegurarInicializacion()
+    {
+        if (inicializado) return;
+
+        rectObjeto = GetComponent<RectTransform>();
+        if (rectObjeto != null)
+        {
+            posicionInicial = rectObjeto.anchoredPosition;
+            escalaInicial = rectObjeto.localScale;
+        }
+
+        if (canvasPrincipal == null)
+            canvasPrincipal = GetComponentInParent<Canvas>();
+
+        inicializado = true;
     }
 
     public void OnDrag(PointerEventData eventData)
     {
+        AsegurarInicializacion();
+        if (rectObjeto == null || canvasPrincipal == null) return;
+
         Vector2 nuevaPos = rectObjeto.anchoredPosition + (eventData.delta / canvasPrincipal.scaleFactor);
         nuevaPos.x = Mathf.Clamp(nuevaPos.x, -limiteHorizontal, limiteHorizontal);
         nuevaPos.y = Mathf.Clamp(nuevaPos.y, -limiteVertical, limiteVertical);
@@ -55,6 +70,9 @@ public class ZoomYMoverUI : MonoBehaviour, IDragHandler, IScrollHandler
     public void BotonAgrandar()
     {
         if (!permitirZoom) return;
+        AsegurarInicializacion();
+        if (rectObjeto == null) return;
+
         float nuevaEscala = Mathf.Clamp(rectObjeto.localScale.x + pasoZoom, escalaMinima, escalaMaxima);
         rectObjeto.localScale = new Vector3(nuevaEscala, nuevaEscala, 1f);
     }
@@ -62,12 +80,18 @@ public class ZoomYMoverUI : MonoBehaviour, IDragHandler, IScrollHandler
     public void BotonAchicar()
     {
         if (!permitirZoom) return;
+        AsegurarInicializacion();
+        if (rectObjeto == null) return;
+
         float nuevaEscala = Mathf.Clamp(rectObjeto.localScale.x - pasoZoom, escalaMinima, escalaMaxima);
         rectObjeto.localScale = new Vector3(nuevaEscala, nuevaEscala, 1f);
     }
 
     public void BotonRestablecer()
     {
+        AsegurarInicializacion();
+        if (rectObjeto == null) return;
+
         rectObjeto.anchoredPosition = posicionInicial;
         rectObjeto.localScale = escalaInicial;
     }
