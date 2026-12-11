@@ -27,6 +27,8 @@ public class GestorSupervisor : MonoBehaviour
     public TextMeshProUGUI textoKpiPromedio;
     public TextMeshProUGUI textoKpiBrecha;
     public TextMeshProUGUI textoPantallaHistorial;
+    public TextMeshProUGUI textoEstadoExportacion;
+    public GameObject botonExportarResultados;
 
     [Header("Confirmación de Borrado")]
     public GameObject panelConfirmarBorrado;
@@ -41,45 +43,50 @@ public class GestorSupervisor : MonoBehaviour
 
     private string rutaArchivoHistorial;
     private string rutaArchivoCSV;
+    private string ultimoHistorialCargado = "";
+    private Coroutine corrutinaTextoConfirmacion;
     private readonly string llaveSeguridadInterna = "ClaveCifrado_NexoBank_SENA_2026";
-
-    [Header("Botones con compatibilidad WebGL")]
-    public GameObject botonExportarResultados;
 
     void Start()
     {
-        if (panelConfirmarBorrado != null) panelConfirmarBorrado.SetActive(false);
 #if UNITY_WEBGL
-    if (botonExportarResultados != null)
-    {
-        botonExportarResultados.SetActive(false);
-    }
-#endif
-
-#if !UNITY_WEBGL
-        if (!string.IsNullOrEmpty(carpetaRedCompartidaOpcional) && Directory.Exists(carpetaRedCompartidaOpcional))
+        if (botonExportarResultados != null)
+            botonExportarResultados.SetActive(false);
+#else
+        try
         {
-            rutaArchivoHistorial = Path.Combine(carpetaRedCompartidaOpcional, "Historial_Protegido_NexoBank.dat");
-            rutaArchivoCSV = Path.Combine(carpetaRedCompartidaOpcional, "Resultados_NexoBank.csv");
+            if (!string.IsNullOrEmpty(carpetaRedCompartidaOpcional) && Directory.Exists(carpetaRedCompartidaOpcional))
+            {
+                rutaArchivoHistorial = Path.Combine(carpetaRedCompartidaOpcional, "Historial_Protegido_NexoBank.dat");
+                rutaArchivoCSV = Path.Combine(carpetaRedCompartidaOpcional, "Resultados_NexoBank.csv");
+            }
+            else
+            {
+                rutaArchivoHistorial = Path.Combine(Application.persistentDataPath, "Historial_Protegido_NexoBank.dat");
+                rutaArchivoCSV = Path.Combine(Application.persistentDataPath, "Resultados_NexoBank.csv");
+            }
         }
-        else
+        catch (Exception errorRuta)
         {
-            rutaArchivoHistorial = Application.persistentDataPath + "/Historial_Protegido_NexoBank.dat";
-            rutaArchivoCSV = Application.persistentDataPath + "/Resultados_NexoBank.csv";
+            Debug.LogWarning("No se pudo preparar la ruta local: " + errorRuta.Message);
+            rutaArchivoHistorial = Path.Combine(Application.persistentDataPath, "Historial_Protegido_NexoBank.dat");
+            rutaArchivoCSV = Path.Combine(Application.persistentDataPath, "Resultados_NexoBank.csv");
         }
 #endif
 
         if (panelLoginSupervisor != null) panelLoginSupervisor.SetActive(false);
         if (panelHistorialSupervisor != null) panelHistorialSupervisor.SetActive(false);
+        if (panelConfirmarBorrado != null) panelConfirmarBorrado.SetActive(false);
         if (textoErrorClave != null) textoErrorClave.text = "";
         if (textoConfirmacionClave != null) textoConfirmacionClave.text = "";
+        if (textoEstadoExportacion != null) textoEstadoExportacion.text = "";
 
         if (PlayerPrefs.HasKey("ClaveSupervisorCifrada"))
         {
-            claveSecreta = DescifrarTexto(PlayerPrefs.GetString("ClaveSupervisorCifrada"));
+            claveSecreta = DescifrarTexto(PlayerPrefs.GetString("ClaveSupervisorCifrada"), "Nexo2026");
         }
 
-        if (!string.IsNullOrEmpty(urlServidorNube))
+        if (!string.IsNullOrEmpty(urlServidorNube) && Application.internetReachability != NetworkReachability.NotReachable)
         {
             StartCoroutine(CorrutinaSincronizarClaveGlobal());
         }
@@ -106,10 +113,9 @@ public class GestorSupervisor : MonoBehaviour
 
     public void BotonCambiarContraseñaGlobal()
     {
-        if (inputNuevaClaveGlobal == null || string.IsNullOrEmpty(inputNuevaClaveGlobal.text))
+        if (inputNuevaClaveGlobal == null || string.IsNullOrWhiteSpace(inputNuevaClaveGlobal.text))
         {
-            if (textoConfirmacionClave != null)
-                textoConfirmacionClave.text = "Escribe una contraseña válida.";
+            MostrarConfirmacionTemporal("Escribe una contraseña válida.");
             return;
         }
 
@@ -117,13 +123,13 @@ public class GestorSupervisor : MonoBehaviour
         PlayerPrefs.SetString("ClaveSupervisorCifrada", CifrarTexto(claveSecreta));
         PlayerPrefs.Save();
 
-        if (!string.IsNullOrEmpty(urlServidorNube))
+        if (!string.IsNullOrEmpty(urlServidorNube) && Application.internetReachability != NetworkReachability.NotReachable)
         {
             StartCoroutine(CorrutinaSubirNuevaClaveGlobal(claveSecreta));
         }
-        else if (textoConfirmacionClave != null)
+        else
         {
-            textoConfirmacionClave.text = "¡Contraseña actualizada localmente!";
+            MostrarConfirmacionTemporal("¡Contraseña actualizada localmente!");
         }
 
         inputNuevaClaveGlobal.text = "";
@@ -145,17 +151,38 @@ public class GestorSupervisor : MonoBehaviour
             if (peticion.result == UnityWebRequest.Result.Success)
             {
                 if (scriptAudio != null) scriptAudio.ReproducirAcierto();
-                if (textoConfirmacionClave != null)
-                    textoConfirmacionClave.text = "¡Contraseña global actualizada!";
+                MostrarConfirmacionTemporal("¡Contraseña global actualizada!");
             }
-            else if (textoConfirmacionClave != null)
+            else
             {
-                textoConfirmacionClave.text = "Actualizada en este equipo (sin conexión).";
+                MostrarConfirmacionTemporal("Actualizada en este equipo (sin conexión).");
             }
         }
     }
 
+    private void MostrarConfirmacionTemporal(string mensaje)
+    {
+        if (textoConfirmacionClave == null) return;
+
+        if (corrutinaTextoConfirmacion != null)
+            StopCoroutine(corrutinaTextoConfirmacion);
+
+        corrutinaTextoConfirmacion = StartCoroutine(CorrutinaLimpiarConfirmacion(mensaje));
+    }
+
+    private IEnumerator CorrutinaLimpiarConfirmacion(string mensaje)
+    {
+        textoConfirmacionClave.text = mensaje;
+        yield return new WaitForSeconds(3f);
+        textoConfirmacionClave.text = "";
+    }
+
     public void GuardarEvaluacionJugador(string nombreModulo, int promedio, int segundosUsados, string estadoCorto, string diagnosticoLargo, string normasFalladas)
+    {
+        GuardarEvaluacionJugador(nombreModulo, promedio, segundosUsados, 0, estadoCorto, diagnosticoLargo, normasFalladas);
+    }
+
+    public void GuardarEvaluacionJugador(string nombreModulo, int promedio, int segundosUsados, int clicsTurno, string estadoCorto, string diagnosticoLargo, string normasFalladas)
     {
         string codigoEmpleado = "COLAB-ANON";
         if (inputNombreJugador != null && !string.IsNullOrEmpty(inputNombreJugador.text))
@@ -166,24 +193,59 @@ public class GestorSupervisor : MonoBehaviour
         string fechaActual = DateTime.Now.ToString("yyyy-MM-dd HH:mm");
         string brechasLimpias = string.IsNullOrEmpty(normasFalladas) ? "Ninguna" : normasFalladas.Replace("|", "-").Replace(";", ",");
 
-        string lineaCompacta = fechaActual + " | " + codigoEmpleado + " | " + promedio + "% | " + segundosUsados + "s | " + estadoCorto + " | " + brechasLimpias;
+        string lineaCompacta = fechaActual + " | " + codigoEmpleado + " | " + promedio + "% | " + segundosUsados + "s | " + clicsTurno + " clics | " + estadoCorto + " | " + brechasLimpias;
 
 #if !UNITY_WEBGL
         string historialAnterior = LeerYDescifrarArchivoLocal();
         string historialActualizado = historialAnterior + lineaCompacta + "\n";
-        File.WriteAllText(rutaArchivoHistorial, CifrarTexto(historialActualizado));
+        string textoCifrado = CifrarTexto(historialActualizado);
 
-        UTF8Encoding utf8ConTildes = new UTF8Encoding(true);
-        if (!File.Exists(rutaArchivoCSV))
+        try
         {
-            File.WriteAllText(rutaArchivoCSV, "Fecha;Colaborador;Evaluacion;Efectividad;TiempoSeg;Estado;Brechas\n", utf8ConTildes);
+            PlayerPrefs.SetString("RespaldoHistorialCifrado", textoCifrado);
+            PlayerPrefs.Save();
+        }
+        catch (Exception errorPrefs)
+        {
+            Debug.LogWarning("No se pudo guardar el respaldo en PlayerPrefs: " + errorPrefs.Message);
         }
 
-        string filaExcel = fechaActual + ";" + codigoEmpleado + ";" + nombreModulo + ";" + promedio + "%;" + segundosUsados + ";" + estadoCorto + ";" + brechasLimpias + "\n";
-        File.AppendAllText(rutaArchivoCSV, filaExcel, utf8ConTildes);
+        try
+        {
+            string carpeta = Path.GetDirectoryName(rutaArchivoHistorial);
+            if (!string.IsNullOrEmpty(carpeta) && !Directory.Exists(carpeta))
+                Directory.CreateDirectory(carpeta);
+
+            File.WriteAllText(rutaArchivoHistorial, textoCifrado);
+        }
+        catch (Exception errorDat)
+        {
+            Debug.LogWarning("No se pudo guardar el archivo .dat local (permisos o bloqueo): " + errorDat.Message);
+        }
+
+        try
+        {
+            string carpetaCsv = Path.GetDirectoryName(rutaArchivoCSV);
+            if (!string.IsNullOrEmpty(carpetaCsv) && !Directory.Exists(carpetaCsv))
+                Directory.CreateDirectory(carpetaCsv);
+
+            UTF8Encoding utf8ConTildes = new UTF8Encoding(true);
+            if (!File.Exists(rutaArchivoCSV))
+            {
+                File.WriteAllText(rutaArchivoCSV, "Fecha;Colaborador;Evaluacion;Efectividad;TiempoSeg;Clics;Estado;Brechas\n", utf8ConTildes);
+            }
+
+            string filaExcel = fechaActual + ";" + codigoEmpleado + ";" + nombreModulo + ";" + promedio + "%;" + segundosUsados + ";" + clicsTurno + ";" + estadoCorto + ";" + brechasLimpias + "\n";
+            File.AppendAllText(rutaArchivoCSV, filaExcel, utf8ConTildes);
+            Debug.Log("CSV local guardado en: " + rutaArchivoCSV);
+        }
+        catch (Exception errorCsv)
+        {
+            Debug.LogWarning("No se pudo guardar el archivo .csv local (puede estar abierto en Excel): " + errorCsv.Message);
+        }
 #endif
 
-        if (!string.IsNullOrEmpty(urlServidorNube))
+        if (!string.IsNullOrEmpty(urlServidorNube) && Application.internetReachability != NetworkReachability.NotReachable)
         {
             StartCoroutine(CorrutinaEnviarReporteNube(fechaActual, codigoEmpleado, nombreModulo, promedio + "%", estadoCorto, lineaCompacta));
         }
@@ -227,6 +289,8 @@ public class GestorSupervisor : MonoBehaviour
 
     private void ProcesarYMostrarDashboard(string textoCrudo)
     {
+        ultimoHistorialCargado = textoCrudo;
+
         if (string.IsNullOrEmpty(textoCrudo))
         {
             if (textoKpiEvaluados != null) textoKpiEvaluados.text = "Evaluados: 0";
@@ -245,8 +309,8 @@ public class GestorSupervisor : MonoBehaviour
         int fallosToken = 0;
         int fallosDigital = 0;
 
-        string tablaLimpia = "FECHA | COLABORADOR | EFECTIVIDAD | TIEMPO | ESTADO | BRECHAS\n";
-        tablaLimpia += " ----------------------------------------------------------------------\n";
+        string tablaLimpia = "FECHA | COLABORADOR | EFECTIVIDAD | TIEMPO | CLICS | ESTADO | BRECHAS\n";
+        tablaLimpia += "-----------------------------------------------------------------------------\n";
 
         for (int i = 0; i < lineas.Length; i++)
         {
@@ -266,7 +330,7 @@ public class GestorSupervisor : MonoBehaviour
                     sumaPuntajes += puntajeNumero;
                 }
 
-                string brechas = partes[5];
+                string brechas = (partes.Length >= 7) ? partes[6] : partes[5];
                 if (brechas.Contains("Habeas")) fallosHabeas++;
                 if (brechas.Contains("SARLAFT")) fallosSarlaft++;
                 if (brechas.Contains("Token")) fallosToken++;
@@ -314,7 +378,7 @@ public class GestorSupervisor : MonoBehaviour
         return Convert.ToBase64String(bytesTexto);
     }
 
-    private string DescifrarTexto(string textoEnBase64)
+    private string DescifrarTexto(string textoEnBase64, string valorPorDefecto = "")
     {
         try
         {
@@ -329,27 +393,56 @@ public class GestorSupervisor : MonoBehaviour
         }
         catch
         {
-            return "Nexo2026";
+            return valorPorDefecto;
         }
     }
 
     private string LeerYDescifrarArchivoLocal()
     {
 #if !UNITY_WEBGL
-        if (!File.Exists(rutaArchivoHistorial)) return "";
-        return DescifrarTexto(File.ReadAllText(rutaArchivoHistorial));
-#else
-        return "";
+        try
+        {
+            if (File.Exists(rutaArchivoHistorial))
+            {
+                string contenidoCifrado = File.ReadAllText(rutaArchivoHistorial);
+                if (!string.IsNullOrEmpty(contenidoCifrado))
+                {
+                    return DescifrarTexto(contenidoCifrado, "");
+                }
+            }
+        }
+        catch (Exception errorLectura)
+        {
+            Debug.LogWarning("No se pudo leer el archivo local (carpeta bloqueada o borrada): " + errorLectura.Message);
+        }
+
+        try
+        {
+            if (PlayerPrefs.HasKey("RespaldoHistorialCifrado"))
+            {
+                string respaldo = PlayerPrefs.GetString("RespaldoHistorialCifrado");
+                if (!string.IsNullOrEmpty(respaldo))
+                {
+                    return DescifrarTexto(respaldo, "");
+                }
+            }
+        }
+        catch (Exception errorRespaldo)
+        {
+            Debug.LogWarning("No se pudo leer el respaldo en PlayerPrefs: " + errorRespaldo.Message);
+        }
 #endif
+        return "";
     }
 
     public void BotonAbrirLoginSupervisor()
     {
+        if (scriptAudio != null) scriptAudio.ReproducirClic();
         inputClaveSupervisor.text = "";
         if (textoErrorClave != null) textoErrorClave.text = "";
         panelLoginSupervisor.SetActive(true);
 
-        if (!string.IsNullOrEmpty(urlServidorNube))
+        if (!string.IsNullOrEmpty(urlServidorNube) && Application.internetReachability != NetworkReachability.NotReachable)
         {
             StartCoroutine(CorrutinaSincronizarClaveGlobal());
         }
@@ -362,10 +455,13 @@ public class GestorSupervisor : MonoBehaviour
             if (scriptAudio != null) scriptAudio.ReproducirAcierto();
 
             inputClaveSupervisor.text = "";
+            if (textoEstadoExportacion != null) textoEstadoExportacion.text = "";
             panelLoginSupervisor.SetActive(false);
             panelHistorialSupervisor.SetActive(true);
 
-            if (!string.IsNullOrEmpty(urlServidorNube))
+            bool hayInternet = (Application.internetReachability != NetworkReachability.NotReachable);
+
+            if (!string.IsNullOrEmpty(urlServidorNube) && hayInternet)
             {
                 StartCoroutine(CorrutinaDescargarHistorialNube());
             }
@@ -383,6 +479,7 @@ public class GestorSupervisor : MonoBehaviour
             }
         }
     }
+
     public void BotonAbrirConfirmarBorrado()
     {
         if (scriptAudio != null) scriptAudio.ReproducirClic();
@@ -399,74 +496,246 @@ public class GestorSupervisor : MonoBehaviour
     {
         if (panelConfirmarBorrado != null) panelConfirmarBorrado.SetActive(false);
 
+        bool huboBloqueoArchivo = false;
+
 #if !UNITY_WEBGL
-        if (File.Exists(rutaArchivoHistorial)) File.Delete(rutaArchivoHistorial);
-        if (File.Exists(rutaArchivoCSV)) File.Delete(rutaArchivoCSV);
+        try
+        {
+            if (File.Exists(rutaArchivoHistorial))
+                File.Delete(rutaArchivoHistorial);
+        }
+        catch (Exception errorDat)
+        {
+            huboBloqueoArchivo = true;
+            Debug.LogWarning("No se pudo borrar el archivo .dat: " + errorDat.Message);
+        }
+
+        try
+        {
+            if (File.Exists(rutaArchivoCSV))
+                File.Delete(rutaArchivoCSV);
+        }
+        catch (Exception errorCsv)
+        {
+            huboBloqueoArchivo = true;
+            Debug.LogWarning("No se pudo borrar el archivo .csv (puede estar abierto en Excel): " + errorCsv.Message);
+        }
 #endif
 
-        if (!string.IsNullOrEmpty(urlServidorNube))
+        PlayerPrefs.DeleteKey("RespaldoHistorialCifrado");
+        PlayerPrefs.Save();
+
+        if (!string.IsNullOrEmpty(urlServidorNube) && Application.internetReachability != NetworkReachability.NotReachable)
         {
             StartCoroutine(CorrutinaBorrarHistorialNube());
         }
 
         if (scriptAudio != null) scriptAudio.ReproducirClic();
         ProcesarYMostrarDashboard("");
+
+        if (textoEstadoExportacion != null)
+        {
+            textoEstadoExportacion.text = huboBloqueoArchivo
+                ? "Historial limpiado. Si tenías el Excel abierto, ciérralo para eliminar la copia local."
+                : "Historial eliminado correctamente.";
+        }
     }
 
     public void BotonCerrarPanelesSupervisor()
     {
-        if (panelConfirmarBorrado != null) panelConfirmarBorrado.SetActive(false);
+        if (scriptAudio != null) scriptAudio.ReproducirClic();
         inputClaveSupervisor.text = "";
+        if (textoConfirmacionClave != null) textoConfirmacionClave.text = "";
+        if (textoEstadoExportacion != null) textoEstadoExportacion.text = "";
+        if (panelConfirmarBorrado != null) panelConfirmarBorrado.SetActive(false);
         panelLoginSupervisor.SetActive(false);
         panelHistorialSupervisor.SetActive(false);
     }
 
     public void BotonDescargarExcelCSV()
     {
+        if (scriptAudio != null) scriptAudio.ReproducirClic();
+
+        bool sinInternet = (Application.internetReachability == NetworkReachability.NotReachable);
+
 #if UNITY_WEBGL
+        if (sinInternet)
+        {
+            if (textoEstadoExportacion != null)
+                textoEstadoExportacion.text = "Sin conexión a internet. Conéctate para descargar el Excel desde la nube.";
+            return;
+        }
+
         if (!string.IsNullOrEmpty(urlDescargaExcelNube))
         {
             Application.OpenURL(urlDescargaExcelNube);
+            if (textoEstadoExportacion != null)
+                textoEstadoExportacion.text = "Descargando Excel (.xlsx) desde el navegador. Revisa tu carpeta de Descargas.";
+        }
+        else if (textoEstadoExportacion != null)
+        {
+            textoEstadoExportacion.text = "No hay enlace de descarga en la nube configurado.";
         }
 #else
-        if (File.Exists(rutaArchivoCSV))
+        try
         {
-            Application.OpenURL(rutaArchivoCSV);
+            string carpetaDestino = ObtenerCarpetaDescargas();
+            string nombreArchivo = "Reporte_NexoBank_" + DateTime.Now.ToString("yyyy-MM-dd_HH-mm") + ".csv";
+            string rutaDescargas = Path.Combine(carpetaDestino, nombreArchivo);
+
+            if (File.Exists(rutaArchivoCSV))
+            {
+                File.Copy(rutaArchivoCSV, rutaDescargas, true);
+                Application.OpenURL(rutaDescargas);
+
+                if (textoEstadoExportacion != null)
+                    textoEstadoExportacion.text = "Excel guardado en tu carpeta de Descargas como: " + nombreArchivo;
+                return;
+            }
+
+            string datosParaExportar = LeerYDescifrarArchivoLocal();
+            if (string.IsNullOrEmpty(datosParaExportar))
+            {
+                datosParaExportar = ultimoHistorialCargado;
+            }
+
+            if (!string.IsNullOrEmpty(datosParaExportar) && GenerarCSVDesdeHistorial(datosParaExportar, rutaDescargas))
+            {
+                Application.OpenURL(rutaDescargas);
+
+                if (textoEstadoExportacion != null)
+                    textoEstadoExportacion.text = "Excel recuperado y guardado en tu carpeta de Descargas como: " + nombreArchivo;
+                return;
+            }
+
+            if (!string.IsNullOrEmpty(urlDescargaExcelNube))
+            {
+                if (sinInternet)
+                {
+                    if (textoEstadoExportacion != null)
+                        textoEstadoExportacion.text = "Sin conexión a internet y sin turnos locales guardados para exportar.";
+                }
+                else
+                {
+                    Application.OpenURL(urlDescargaExcelNube);
+                    if (textoEstadoExportacion != null)
+                        textoEstadoExportacion.text = "Descargando Excel oficial desde la nube...";
+                }
+            }
+            else if (textoEstadoExportacion != null)
+            {
+                textoEstadoExportacion.text = "Aún no hay turnos locales registrados para exportar.";
+            }
         }
-        else if (!string.IsNullOrEmpty(urlDescargaExcelNube))
+        catch (Exception errorExcel)
         {
-            Application.OpenURL(urlDescargaExcelNube);
+            Debug.LogWarning("Error al exportar Excel local: " + errorExcel.Message);
+
+            if (!string.IsNullOrEmpty(urlDescargaExcelNube) && !sinInternet)
+            {
+                Application.OpenURL(urlDescargaExcelNube);
+                if (textoEstadoExportacion != null)
+                    textoEstadoExportacion.text = "El PC restringió el guardado local. Se inició la descarga segura desde la nube.";
+            }
+            else if (textoEstadoExportacion != null)
+            {
+                textoEstadoExportacion.text = sinInternet
+                    ? "Sin permisos locales y sin conexión a internet para descargar desde la nube."
+                    : "Error de permisos: cierra Excel o verifica los permisos de escritura en este equipo.";
+            }
         }
 #endif
     }
 
     public void BotonExportarInformePDF()
     {
+        if (scriptAudio != null) scriptAudio.ReproducirClic();
+
 #if !UNITY_WEBGL
         string contenidoHistorial = textoPantallaHistorial.text;
         if (string.IsNullOrEmpty(contenidoHistorial)) return;
 
-        string resumenKpi = (textoKpiEvaluados != null ? textoKpiEvaluados.text : "") + " | " +
-                            (textoKpiPromedio != null ? textoKpiPromedio.text : "") + " | " +
-                            (textoKpiBrecha != null ? textoKpiBrecha.text : "");
+        try
+        {
+            string resumenKpi = (textoKpiEvaluados != null ? textoKpiEvaluados.text : "") + " | " +
+                                (textoKpiPromedio != null ? textoKpiPromedio.text : "") + " | " +
+                                (textoKpiBrecha != null ? textoKpiBrecha.text : "");
 
-        string rutaInformeHTML = Application.persistentDataPath + "/Informe_Oficial_NexoBank.html";
-        string plantillaInforme =
-            "<html><head><meta charset='UTF-8'><title>Informe Ejecutivo - NexoBank</title>" +
-            "<style>body { font-family: Arial, sans-serif; background-color: #F4F9FD; color: #0A2540; padding: 40px; }" +
-            ".contenedor { background: white; padding: 30px; border-radius: 10px; border-top: 8px solid #0096D6; }" +
-            ".kpi { background: #0A2540; color: white; padding: 15px; border-radius: 6px; font-weight: bold; margin-bottom: 20px; }" +
-            "pre { background: #F4F9FD; padding: 20px; border-left: 4px solid #0096D6; font-size: 13px; white-space: pre-wrap; }" +
-            "button { background: #0096D6; color: white; border: none; padding: 12px 24px; font-size: 16px; border-radius: 5px; cursor: pointer; margin-bottom: 15px; }" +
-            "@media print { button { display: none; } }</style></head><body><div class='contenedor'>" +
-            "<button onclick='window.print()'>Descargar / Guardar como PDF</button>" +
-            "<h1>NEXOBANK - INFORME EJECUTIVO DE CAPACITACIÓN</h1>" +
-            "<p>Fecha de reporte: " + DateTime.Now.ToString("yyyy-MM-dd HH:mm") + "</p>" +
-            "<div class='kpi'>" + resumenKpi + "</div>" +
-            "<pre>" + contenidoHistorial + "</pre></div></body></html>";
+            string carpetaDestino = ObtenerCarpetaDescargas();
+            string nombreInforme = "Informe_Oficial_NexoBank_" + DateTime.Now.ToString("yyyy-MM-dd_HH-mm") + ".html";
+            string rutaInformeHTML = Path.Combine(carpetaDestino, nombreInforme);
 
-        File.WriteAllText(rutaInformeHTML, plantillaInforme);
-        Application.OpenURL(rutaInformeHTML);
+            string plantillaInforme =
+                "<html><head><meta charset='UTF-8'><title>Informe Ejecutivo - NexoBank</title>" +
+                "<style>body { font-family: Arial, sans-serif; background-color: #F4F9FD; color: #0A2540; padding: 40px; }" +
+                ".contenedor { background: white; padding: 30px; border-radius: 10px; border-top: 8px solid #0096D6; }" +
+                ".kpi { background: #0A2540; color: white; padding: 15px; border-radius: 6px; font-weight: bold; margin-bottom: 20px; }" +
+                "pre { background: #F4F9FD; padding: 20px; border-left: 4px solid #0096D6; font-size: 13px; white-space: pre-wrap; }" +
+                "button { background: #0096D6; color: white; border: none; padding: 12px 24px; font-size: 16px; border-radius: 5px; cursor: pointer; margin-bottom: 15px; }" +
+                "@media print { button { display: none; } }</style></head><body><div class='contenedor'>" +
+                "<button onclick='window.print()'>Descargar / Guardar como PDF</button>" +
+                "<h1>NEXOBANK - INFORME EJECUTIVO DE CAPACITACIÓN</h1>" +
+                "<p>Fecha de reporte: " + DateTime.Now.ToString("yyyy-MM-dd HH:mm") + "</p>" +
+                "<div class='kpi'>" + resumenKpi + "</div>" +
+                "<pre>" + contenidoHistorial + "</pre></div></body></html>";
+
+            File.WriteAllText(rutaInformeHTML, plantillaInforme, new UTF8Encoding(true));
+            Application.OpenURL(rutaInformeHTML);
+
+            if (textoEstadoExportacion != null)
+                textoEstadoExportacion.text = "Informe HTML/PDF guardado en tu carpeta de Descargas: " + nombreInforme;
+        }
+        catch (Exception errorPdf)
+        {
+            Debug.LogWarning("Error al exportar informe PDF/HTML: " + errorPdf.Message);
+            if (textoEstadoExportacion != null)
+                textoEstadoExportacion.text = "No se pudo guardar el informe en este equipo (verifica permisos de escritura).";
+        }
 #endif
+    }
+
+    private bool GenerarCSVDesdeHistorial(string textoHistorial, string rutaDestino)
+    {
+        UTF8Encoding utf8ConTildes = new UTF8Encoding(true);
+        string contenidoCSV = "Fecha;Colaborador;Efectividad;Tiempo;Clics;Estado;Brechas\n";
+        int filasValidas = 0;
+
+        string[] lineas = textoHistorial.Split('\n');
+        for (int i = 0; i < lineas.Length; i++)
+        {
+            string linea = lineas[i].Trim();
+            if (string.IsNullOrEmpty(linea)) continue;
+
+            string[] partes = linea.Split('|');
+            if (partes.Length >= 7)
+            {
+                contenidoCSV += partes[0].Trim() + ";" + partes[1].Trim() + ";" + partes[2].Trim() + ";" +
+                                partes[3].Trim() + ";" + partes[4].Trim() + ";" + partes[5].Trim() + ";" + partes[6].Trim() + "\n";
+                filasValidas++;
+            }
+            else if (partes.Length >= 6)
+            {
+                contenidoCSV += partes[0].Trim() + ";" + partes[1].Trim() + ";" + partes[2].Trim() + ";" +
+                                partes[3].Trim() + ";0 clics;" + partes[4].Trim() + ";" + partes[5].Trim() + "\n";
+                filasValidas++;
+            }
+        }
+
+        if (filasValidas == 0) return false;
+
+        File.WriteAllText(rutaDestino, contenidoCSV, utf8ConTildes);
+        return true;
+    }
+
+    private string ObtenerCarpetaDescargas()
+    {
+        string carpetaDescargas = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
+
+        if (Directory.Exists(carpetaDescargas))
+        {
+            return carpetaDescargas;
+        }
+
+        return Environment.GetFolderPath(Environment.SpecialFolder.Desktop);
     }
 }
